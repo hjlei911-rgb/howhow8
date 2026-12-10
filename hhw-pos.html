@@ -43,9 +43,10 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:#ff7a3d;box-shado
 .grid .m{background:linear-gradient(135deg,#fff7f1,#fff);border:1px solid #ffe3d1;border-radius:14px;padding:10px}
 .grid .m b{font-size:20px}.res{background:linear-gradient(135deg,#eef6ff,#f6f0ff);border-radius:12px;padding:10px}
 th{color:#889;font-weight:600}tr:hover td{background:#fff9f5}
+nav{overflow-x:auto}nav button{white-space:nowrap;flex:1 0 auto;padding:12px 10px}.grid .m.big{grid-column:1/-1;background:linear-gradient(120deg,#ff8a4c,#ff5f7a);color:#fff;border:0}.grid .m.big b{font-size:30px;color:#fff}
 </style></head><body>
-<header><h1>好好玩聚屋｜收銀與交班</h1><span id="syn" style="font-size:12px;opacity:.9"></span><div>日期 <input type="date" id="D" onchange="D=this.value;renderAll()"></div></header>
-<nav><button class="on" onclick="tab(0)">錢箱</button><button onclick="tab(1)">流水帳</button><button onclick="tab(2)">交班對帳</button><button onclick="tab(3)">月彙總</button></nav>
+<header><h1>好好玩聚屋｜收銀與交班</h1><span id="syn" style="font-size:12px;opacity:.9"></span><button class="btn g" style="padding:4px 10px;margin:0" onclick="openCloud()">☁ 同步設定</button><div>日期 <input type="date" id="D" onchange="D=this.value;renderAll()"></div></header>
+<nav><button onclick="tab('p5')">總營業額</button><button class="on" onclick="tab('p0')">錢箱</button><button onclick="tab('p1')">流水帳</button><button onclick="tab('p2')">交班對帳</button><button onclick="tab('p4')">陀螺比賽</button><button onclick="tab('p3')">玩具店月彙總</button></nav>
 <main>
 <!-- 分頁一 -->
 <section class="pg on" id="p0">
@@ -77,31 +78,52 @@ th{color:#889;font-weight:600}tr:hover td{background:#fff9f5}
 </section>
 <!-- 分頁三 -->
 <section class="pg" id="p2">
-<div class="card"><h3>POS 交班單拍照</h3>
+<div class="card"><h3>POS 交班表拍照</h3>
 <input type="file" accept="image/*" capture="environment" id="sPh" onchange="prev(this,'sImg');ocr(this.files[0])">
 <img id="sImg" style="max-width:100%;margin-top:6px;display:none"><div id="ocrSt" style="font-size:13px;color:#789"></div>
 <label>Gemini API Key（選填，填了就優先用 Gemini 辨識，只存在這支手機/瀏覽器）</label><input type="password" id="gemKey" placeholder="AIza..." onchange="S.gemKey=this.value.trim();save()">
 <div class="chips" id="nums"></div></div>
-<div class="card"><h3>對帳資料</h3>
-<div class="grid"><div><label>日期</label><input type="date" id="sDate" onchange="pullLedger()"></div><div><label>班別</label><input id="sShift"></div>
-<div><label>銷售金額</label><input type="number" id="sSales" oninput="calcShift()"></div><div><label>錢箱金額</label><input type="number" id="sBox" oninput="calcShift()"></div>
-<div><label>點點貨款（流水帳）</label><input type="number" id="sDd" oninput="calcShift()"></div><div><label>八德貨款（流水帳）</label><input type="number" id="sBd" oninput="calcShift()"></div>
-<div><label>沛儒招待金額</label><input type="number" id="sPj"></div><div><label>交易筆數</label><input type="number" id="sCnt"></div>
-<div><label>作廢/退款金額</label><input type="number" id="sVoid"></div><div><label>折扣/發票備註</label><input id="sMemo"></div></div>
-<label>單據原文</label><textarea id="sRaw"></textarea>
-<div class="res" id="sRes"></div><button class="btn" onclick="saveShift()">儲存對帳</button></div>
+<div class="card"><h3>交班表資料</h3>
+<div class="grid"><div><label>營業日期</label><input type="date" id="sDate" onchange="pullLedger()"></div><div><label>班別</label><input id="sShift"></div>
+<div><label>印表時間</label><input id="sPtime"></div><div><label>現金金額</label><input type="number" id="sCash"></div>
+<div><label>信用卡</label><input type="number" id="sCard"></div><div><label>折扣金額</label><input type="number" id="sDisc"></div>
+<div><label>折讓金額</label><input type="number" id="sAllow"></div><div><label>作廢金額</label><input type="number" id="sVoid"></div>
+<div><label>作廢次數</label><input type="number" id="sVoidN"></div><div><label>銷售次數</label><input type="number" id="sCnt"></div>
+<div><label>商品銷售數</label><input type="number" id="sGoodsN"></div><div><label>商品招待數</label><input type="number" id="sTreatN"></div>
+<div><label>銷售金額</label><input type="number" id="sSales" oninput="calcShift()"></div><div><label>錢箱金額</label><input type="number" id="sBox" oninput="calcShift()"></div></div>
+<label>單據原文</label><textarea id="sRaw"></textarea></div>
+<div class="card"><h3>流水帳帶入與營業額</h3>
+<div class="grid"><div><label>點點貨款</label><input type="number" id="sDd" oninput="calcShift()"></div><div><label>八德貨款</label><input type="number" id="sBd" oninput="calcShift()"></div>
+<div><label>沛儒招待金額</label><input type="number" id="sPj"></div></div><div class="res" id="sRes"></div></div>
+<div class="card"><h3>收款 app 實收對帳</h3><div class="sc"><table id="apTab"></table></div>
+<small style="color:#789">差額＝app 顯示總金額－流水帳當日金額（刷卡對應流水帳的「信用卡」）</small></div>
+<button class="btn" onclick="saveShift()">儲存對帳</button>
+</section>
+<!-- 陀螺 -->
+<section class="pg" id="p4">
+<div class="card"><label>月份</label><input type="month" id="tMo" onchange="renderTop()"><div class="grid" id="tCards" style="margin-top:8px"></div></div>
+<div class="card"><h3 id="tFt">新增陀螺比賽紀錄</h3>
+<label>日期</label><input type="date" id="tDate"><label>總收入金額</label><input type="number" id="tInc" oninput="calcTop()">
+<label>轉帳 LINE Pay／街口總金額</label><input type="number" id="tTr"><label>支出貨品金額</label><input type="number" id="tGoods" oninput="calcTop()">
+<label>支出裁判費</label><input type="number" id="tRef" oninput="calcTop()"><div class="res">毛利 ＝ <b id="tProfit">$0</b></div>
+<label>備註（選填）</label><input id="tNote"><button class="btn" onclick="saveTop()">儲存</button><button class="btn g" onclick="resetTop()">清除</button></div>
+<div class="card"><h3>本月明細</h3><div class="sc"><table id="tList"></table></div></div>
 </section>
 <!-- 分頁四 -->
 <section class="pg" id="p3">
 <div class="card"><label>月份</label><input type="month" id="mo" onchange="renderMonth()"><div class="grid" id="mCards" style="margin-top:8px"></div></div>
 <div class="card"><div class="sc"><table id="mTab"></table></div>
-<button class="btn" onclick="csvShift()">匯出交班月報 CSV</button><button class="btn" onclick="csvLedger()">匯出當日流水帳 CSV</button>
-<button class="btn g" onclick="$('modal').style.display='block';$('gasUrl').value=S.gas||''">雲端設定</button><button class="btn g" onclick="sync()">立即同步</button></div>
+<button class="btn" onclick="csvShift()">匯出交班月報 CSV</button><button class="btn" onclick="csvLedger()">匯出當日流水帳 CSV</button></div>
+</section>
+<!-- 總營業額 -->
+<section class="pg" id="p5">
+<div class="card"><label>月份</label><input type="month" id="mo5" onchange="renderTotal()"><div class="grid" id="big5" style="margin-top:8px"></div></div>
+<div class="card"><div class="grid" id="c5"></div></div>
 </section>
 </main>
 <div id="modal"><div><h3>Google 試算表同步</h3><label>Apps Script Web App URL</label><input id="gasUrl">
 <button class="btn" onclick="S.gas=$('gasUrl').value.trim();save();alert('已儲存');sync(true)">儲存網址</button>
-<button class="btn g" onclick="copyTxt(GAS)">複製 Apps Script 程式碼</button><button class="btn r" onclick="$('modal').style.display='none'">關閉</button>
+<button class="btn g" onclick="copyTxt(GAS)">複製 Apps Script 程式碼</button><button class="btn" onclick="sync(true)">立即同步</button><button class="btn r" onclick="$('modal').style.display='none'">關閉</button>
 <textarea id="gasCode" style="min-height:160px;font-size:12px" readonly></textarea></div></div>
 <script>
 function $(i){return document.getElementById(i)}
@@ -109,13 +131,20 @@ var M=['現金','信用卡','LINE Pay','街口','匯款','點點待匯款','八�
 var ITEMS=['陀螺一番賞','其他自製一番賞','官方一番賞','盲盒','公仔','四驅車'];
 var S={base:3000,pw:'8888',days:{},sales:[],shifts:{},gas:''};
 try{var raw=localStorage.getItem('hhw');if(raw){S=Object.assign(S,JSON.parse(raw))}}catch(e){}
+if(!S.tops)S.tops=[];
 function save(){try{localStorage.setItem('hhw',JSON.stringify(S))}catch(e){}if(!APPLY)lazy()}
 function pad(n){return n<10?'0'+n:''+n}
 function nowStr(){var t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
 function tm(){var t=new Date();return pad(t.getHours())+':'+pad(t.getMinutes())}
 function f(n){n=Number(n)||0;return (n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString()}
 var D=nowStr(),curM='',editId=null;
-function tab(n){var b=document.querySelectorAll('nav button'),p=document.querySelectorAll('.pg');for(var i=0;i<p.length;i++){p[i].className='pg'+(i==n?' on':'');b[i].className=i==n?'on':''}if(n==3)renderMonth();if(n==2)pullLedger();}
+var UNL=false;
+function tab(id){if((id=='p4'||id=='p3'||id=='p5')&&!UNL){var p=prompt('請輸入密碼');if(p===null)return;if(p!=='888'){alert('密碼錯誤');return}UNL=true}
+var bs=document.querySelectorAll('nav button'),ps=document.querySelectorAll('.pg'),i;
+for(i=0;i<ps.length;i++)ps[i].className='pg'+(ps[i].id==id?' on':'');
+for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('onclick').indexOf("'"+id+"'")>-1?'on':'';
+if(id=='p3')renderMonth();if(id=='p2')pullLedger();if(id=='p4')renderTop();if(id=='p5')renderTotal();}
+function openCloud(){$('modal').style.display='block';$('gasUrl').value=S.gas||''}
 function day(d){if(!S.days[d])S.days[d]={};return S.days[d]}
 function baseFor(d){var x=S.days[d];if(x&&x.baseOv!=null)return x.baseOv;var k=Object.keys(S.days).sort().filter(function(a){return a<d&&S.days[a].keep!=null});return k.length?S.days[k[k.length-1]].keep:S.base}
 function daySales(d){return S.sales.filter(function(s){return s.date==d&&!s.del})}
@@ -160,69 +189,93 @@ var h='<tr><th>建立</th><th>項目</th><th>金額</th><th>方式</th><th>經�
 a.forEach(function(s){h+='<tr><td>'+s.time+(s.mt?'<br><small>改 '+s.mt+'</small>':'')+'</td><td>'+s.item+'</td><td>'+f(s.amt)+'</td><td>'+s.method+'</td><td>'+s.by+'</td><td><button class="btn" onclick="editSale('+s.id+')">修改</button><button class="btn r" onclick="delSale('+s.id+')">刪</button></td></tr>'});
 $('list').innerHTML=h}
 /* 交班對帳 */
+var FL=[['sSales','sales',1],['sBox','box',1],['sShift','shift',0],['sPtime','ptime',0],['sCash','cash',1],['sCard','card',1],['sDisc','disc',1],['sAllow','allow',1],['sVoid','void',1],['sVoidN','voidN',1],['sCnt','cnt',1],['sGoodsN','goodsN',1],['sTreatN','treatN',1],['sRaw','raw',0],['aLp','alp',1],['aJk','ajk',1],['aRm','arm',1],['aCc','acc',1]];
+var AP=[['LINE Pay','aLp','LINE Pay'],['街口','aJk','街口'],['匯款','aRm','匯款'],['刷卡','aCc','信用卡']];
+function initApp(){var h='<tr><th>項目</th><th>app 顯示總金額</th><th>流水帳</th><th>差額</th></tr>';
+AP.forEach(function(a){h+='<tr><td>'+a[0]+'</td><td><input type="number" id="'+a[1]+'" oninput="calcApp()" style="width:100px"></td><td id="'+a[1]+'L"></td><td id="'+a[1]+'D"></td></tr>'});$('apTab').innerHTML=h}
+function calcApp(){var d=$('sDate').value||D;AP.forEach(function(a){var l=sumM(d,a[2]).t,v=$(a[1]).value,df=(+v||0)-l,e=$(a[1]+'D');$(a[1]+'L').textContent=f(l);e.textContent=v===''?'—':f(df);e.className=v===''?'':(df==0?'ok':'bad')})}
 function pullLedger(){var d=$('sDate').value||D;$('sDate').value=d;var sv=S.shifts[d];
 $('sDd').value=sumM(d,'點點待匯款').t;$('sBd').value=sumM(d,'八德待匯款').t;$('sPj').value=sumM(d,'沛儒招待記帳').t;
-if(sv){['Sales','Box','Shift','Cnt','Void','Memo','Raw'].forEach(function(k){$('s'+k).value=sv[k.toLowerCase()]!=null?sv[k.toLowerCase()]:''});}
-calcShift()}
+if(sv)FL.forEach(function(x){$(x[0]).value=sv[x[1]]!=null?sv[x[1]]:''});calcShift();calcApp()}
 function calcShift(){var s=+$('sSales').value||0,b=+$('sBox').value||0,dd=+$('sDd').value||0,bd=+$('sBd').value||0;
 var rm=s-b,real=rm-dd-bd,daily=b+real;$('sRes').innerHTML='匯款金額 ＝ '+f(rm)+'<br>實際匯款金額 ＝ <b>'+f(real)+'</b><br>每日實際營業額 ＝ <b>'+f(daily)+'</b>';return{rm:rm,real:real,daily:daily}}
-function saveShift(){var d=$('sDate').value;if(!d||$('sSales').value===''){alert('請填日期與銷售金額');return}var c=calcShift();
-S.shifts[d]={date:d,sales:+$('sSales').value,box:+$('sBox').value||0,dd:+$('sDd').value||0,bd:+$('sBd').value||0,pj:+$('sPj').value||0,
-shift:$('sShift').value,cnt:$('sCnt').value,void:$('sVoid').value,memo:$('sMemo').value,raw:$('sRaw').value,remit:c.rm,real:c.real,daily:c.daily,u:Date.now()};save();alert('已儲存')}
+function saveShift(){var d=$('sDate').value;if(!d||$('sSales').value===''){alert('請填日期與銷售金額');return}var c=calcShift(),o={date:d,dd:+$('sDd').value||0,bd:+$('sBd').value||0,pj:+$('sPj').value||0,remit:c.rm,real:c.real,daily:c.daily,u:Date.now()};
+FL.forEach(function(x){var v=$(x[0]).value;o[x[1]]=x[2]?(v===''?null:+v):v});S.shifts[d]=o;save();alert('已儲存')}
 var focusF='sSales';
+var GM={shift:'sShift',ptime:'sPtime',sales:'sSales',box:'sBox',cash:'sCash',card:'sCard',disc:'sDisc',allow:'sAllow',void:'sVoid',voidN:'sVoidN',cnt:'sCnt',goodsN:'sGoodsN',treatN:'sTreatN',raw:'sRaw'};
+function nums(t){var nz=(t||'').replace(/,/g,'').match(/\d{2,}/g)||[],u=[];nz.forEach(function(v){if(u.indexOf(v)<0)u.push(v)});
+var h='<div style="width:100%;font-size:12px;color:#789">點數字填入：</div>';u.slice(0,24).forEach(function(v){h+='<button onclick="fillNum(\''+v+'\')">'+v+'</button>'});
+h+='<div style="width:100%;margin-top:4px"><button class="btn g" onclick="focusF=\'sSales\'">→銷售金額</button><button class="btn g" onclick="focusF=\'sBox\'">→錢箱金額</button></div>';$('nums').innerHTML=h}
 function ocr(file){if(!file)return;var st=$('ocrSt');if(S.gemKey){gem(file,st);return}tess(file,st)}
 function gem(file,st){st.textContent='Gemini 辨識中…';var rd=new FileReader();rd.onload=function(){var b=rd.result.split(',')[1];
-var p='這是門市POS交班單照片。請只回傳JSON：{"date":"YYYY-MM-DD","shift":"班別","sales":銷售金額數字,"box":錢箱金額數字,"cnt":交易筆數數字,"void":作廢或退款金額數字,"memo":"折扣或發票備註","raw":"完整單據原文"}，看不到的欄位填null。';
+var p='這是門市POS交班表照片。請只回傳JSON：{"date":"營業日期YYYY-MM-DD","shift":"班別","ptime":"印表時間","cash":現金金額,"card":信用卡,"disc":折扣金額,"allow":折讓金額,"void":作廢金額,"voidN":作廢次數,"cnt":銷售次數,"goodsN":商品銷售數,"treatN":商品招待數,"sales":銷售金額,"box":錢箱金額,"raw":"完整單據原文"}。數字欄位只填數字，看不到的填null。';
 fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(S.gemKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p},{inline_data:{mime_type:file.type||'image/jpeg',data:b}}]}],generationConfig:{responseMimeType:'application/json'}})})
-.then(function(r){return r.json()}).then(function(j){var o=JSON.parse(j.candidates[0].content.parts[0].text);
-if(o.date)$('sDate').value=o.date;pullLedger();
-[['sales','sSales'],['box','sBox'],['shift','sShift'],['cnt','sCnt'],['void','sVoid'],['memo','sMemo'],['raw','sRaw']].forEach(function(k){if(o[k[0]]!=null)$(k[1]).value=o[k[0]]});
-var nz=(o.raw||'').replace(/,/g,'').match(/\d{2,}/g)||[],h='';nz.slice(0,24).forEach(function(v){h+='<button onclick="fillNum(\''+v+'\')">'+v+'</button>'});$('nums').innerHTML=h;
-st.textContent='Gemini 辨識完成，請核對';calcShift()}).catch(function(){st.textContent='Gemini 失敗，改用本機 OCR…';tess(file,st)})};rd.readAsDataURL(file)}
+.then(function(r){return r.json()}).then(function(j){var o=JSON.parse(j.candidates[0].content.parts[0].text);if(o.date)$('sDate').value=o.date;pullLedger();
+for(var k in GM){if(o[k]!=null)$(GM[k]).value=o[k]}nums(o.raw);st.textContent='Gemini 辨識完成，請核對';calcShift();calcApp()}).catch(function(){st.textContent='Gemini 失敗，改用本機 OCR…';tess(file,st)})};rd.readAsDataURL(file)}
 function tess(file,st){st.textContent='載入辨識引擎中…（首次需網路）';
 function run(){st.textContent='辨識中…';Tesseract.recognize(file,'chi_tra+eng').then(function(r){st.textContent='辨識完成，請核對';parse(r.data.text)},function(){st.textContent='辨識失敗，請手動輸入'})}
 if(window.Tesseract)run();else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=run;sc.onerror=function(){st.textContent='無法載入 OCR（離線），請手動輸入'};document.head.appendChild(sc)}}
 function parse(t){$('sRaw').value=t;var m=t.match(/(20\d\d)[-\/.年](\d{1,2})[-\/.月](\d{1,2})/);if(m){$('sDate').value=m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);pullLedger()}
-var ls=t.split(/\n/),nz=[];function num(l){var x=l.replace(/,/g,'').match(/\d+(\.\d+)?/g);return x?Number(x[x.length-1]):null}
-ls.forEach(function(l){var a=l.replace(/,/g,'').match(/\d{2,}/g);if(a)a.forEach(function(v){if(nz.indexOf(v)<0)nz.push(v)});
-if(/銷售|營業/.test(l)&&num(l)!=null&&!$('sSales').value)$('sSales').value=num(l);
-if(/錢箱/.test(l)&&num(l)!=null)$('sBox').value=num(l);
-if(/班別|早班|晚班/.test(l))$('sShift').value=l.trim().slice(0,12);
-if(/筆數/.test(l)&&num(l)!=null)$('sCnt').value=num(l);
-if(/作廢|退款/.test(l)&&num(l)!=null)$('sVoid').value=num(l);
-if(/折扣|發票/.test(l))$('sMemo').value=l.trim().slice(0,30)});
-var h='<div style="width:100%;font-size:12px;color:#789">點數字填入：</div>';nz.slice(0,24).forEach(function(v){h+='<button onclick="fillNum(\''+v+'\')">'+v+'</button>'});
-h+='<div style="width:100%;margin-top:4px"><button class="btn g" onclick="focusF=\'sSales\'">→銷售金額</button><button class="btn g" onclick="focusF=\'sBox\'">→錢箱金額</button></div>';$('nums').innerHTML=h;calcShift()}
+var K=[['印表時間','sPtime'],['現金金額','sCash'],['信用卡','sCard'],['折扣金額','sDisc'],['折讓金額','sAllow'],['作廢金額','sVoid'],['作廢次數','sVoidN'],['銷售次數','sCnt'],['商品銷售數','sGoodsN'],['商品招待數','sTreatN'],['銷售金額','sSales'],['錢箱金額','sBox'],['班別','sShift']];
+t.split(/\n/).forEach(function(l){var c=l.replace(/\s/g,'');K.forEach(function(k){if(c.indexOf(k[0])<0)return;
+if(k[1]=='sPtime'){var q=l.match(/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}\s*\d{1,2}:\d{2}/);if(q)$('sPtime').value=q[0]}
+else if(k[1]=='sShift'){$('sShift').value=c.replace('班別','').replace(/[:：]/g,'').slice(0,8)}
+else{var x=c.replace(/,/g,'').match(/\d+(\.\d+)?/g);if(x)$(k[1]).value=x[x.length-1]}})});
+nums(t);calcShift();calcApp()}
 function fillNum(v){$(focusF).value=v;calcShift()}
+/* 陀螺比賽 */
+var tEdit=null;
+function calcTop(){$('tProfit').textContent=f((+$('tInc').value||0)-(+$('tGoods').value||0)-(+$('tRef').value||0))}
+function saveTop(){var d=$('tDate').value;if(!d||$('tInc').value===''){alert('請填日期與總收入金額');return}
+var o={date:d,inc:+$('tInc').value,tr:+$('tTr').value||0,goods:+$('tGoods').value||0,ref:+$('tRef').value||0,note:$('tNote').value.replace(/</g,''),u:Date.now()};
+if(tEdit){var z=S.tops.filter(function(x){return x.id==tEdit})[0];o.id=tEdit;Object.assign(z,o)}else{o.id=Date.now();S.tops.push(o)}
+save();resetTop();renderAll()}
+function editTop(id){var z=S.tops.filter(function(x){return x.id==id})[0];tEdit=id;$('tDate').value=z.date;$('tInc').value=z.inc;$('tTr').value=z.tr;$('tGoods').value=z.goods;$('tRef').value=z.ref;$('tNote').value=z.note||'';$('tFt').textContent='修改陀螺比賽紀錄';calcTop();window.scrollTo(0,0)}
+function delTop(id){if(confirm('刪除這筆？')){var z=S.tops.filter(function(x){return x.id==id})[0];z.del=true;z.u=Date.now();save();renderAll()}}
+function resetTop(){tEdit=null;['tInc','tTr','tGoods','tRef','tNote'].forEach(function(i){$(i).value=''});$('tDate').value=D;$('tFt').textContent='新增陀螺比賽紀錄';calcTop()}
+function tAgg(mo){var T={inc:0,tr:0,goods:0,ref:0,profit:0};S.tops.forEach(function(x){if(x.del||x.date.slice(0,7)!=mo)return;T.inc+=x.inc;T.tr+=x.tr;T.goods+=x.goods;T.ref+=x.ref});T.profit=T.inc-T.goods-T.ref;return T}
+function cards(el,arr){var o='';arr.forEach(function(x){o+='<div class="m'+(x[2]?' big':'')+'">'+x[0]+'<b>'+f(x[1])+'</b></div>'});$(el).innerHTML=o}
+function renderTop(){if(!$('tMo').value)$('tMo').value=D.slice(0,7);if(!$('tDate').value)$('tDate').value=D;var mo=$('tMo').value,T=tAgg(mo);
+cards('tCards',[['陀螺比賽當月總收入金額',T.inc],['陀螺比賽當月毛利總金額',T.profit],['陀螺比賽當月轉帳 LINE Pay／街口總金額',T.tr],['陀螺比賽當月支出貨品金額總金額',T.goods],['陀螺比賽當月支出裁判費總金額',T.ref]]);
+var a=S.tops.filter(function(x){return !x.del&&x.date.slice(0,7)==mo}).sort(function(p,q){return p.date<q.date?1:-1});
+var h='<tr><th>日期</th><th>總收入</th><th>轉帳</th><th>貨品</th><th>裁判</th><th>毛利</th><th></th></tr>';
+a.forEach(function(x){h+='<tr><td>'+x.date.slice(5)+(x.note?'<br><small>'+x.note+'</small>':'')+'</td><td>'+f(x.inc)+'</td><td>'+f(x.tr)+'</td><td>'+f(x.goods)+'</td><td>'+f(x.ref)+'</td><td>'+f(x.inc-x.goods-x.ref)+'</td><td><button class="btn" onclick="editTop('+x.id+')">修改</button><button class="btn r" onclick="delTop('+x.id+')">刪</button></td></tr>'});
+$('tList').innerHTML=h;calcTop()}
 /* 月彙總 */
-function renderMonth(){if(!$('mo').value)$('mo').value=D.slice(0,7);var mo=$('mo').value,k=Object.keys(S.shifts).filter(function(d){return d.slice(0,7)==mo}).sort(),T={real:0,dd:0,bd:0,daily:0,pj:0};
+function lSum(mo,m){return S.sales.filter(function(x){return !x.del&&x.date.slice(0,7)==mo&&x.method==m}).reduce(function(a,x){return a+x.amt},0)}
+function mAgg(mo){var A={real:0,dd:0,bd:0,daily:0,pj:0,allow:0,void:0,alp:0,ajk:0,arm:0,acc:0},ks=[];
+Object.keys(S.shifts).sort().forEach(function(d){if(d.slice(0,7)!=mo)return;ks.push(d);var s=S.shifts[d];for(var k in A)A[k]+=Number(s[k])||0});A.days=ks;return A}
+function renderMonth(){if(!$('mo').value)$('mo').value=D.slice(0,7);var mo=$('mo').value,A=mAgg(mo);
 var h='<tr><th>日期</th><th>銷售</th><th>錢箱</th><th>實際匯款</th><th>營業額</th></tr>';
-k.forEach(function(d){var s=S.shifts[d];T.real+=s.real;T.dd+=s.dd;T.bd+=s.bd;T.daily+=s.daily;T.pj+=s.pj;h+='<tr><td>'+d.slice(5)+'</td><td>'+f(s.sales)+'</td><td>'+f(s.box)+'</td><td>'+f(s.real)+'</td><td>'+f(s.daily)+'</td></tr>'});
-$('mTab').innerHTML=h;var c=[['總實際匯款金額',T.real],['總點點貨款',T.dd],['總八德貨款',T.bd],['本月總實際營業額',T.daily],['總沛儒招待金額',T.pj]],o='';
-c.forEach(function(x){o+='<div class="m">'+x[0]+'<b>'+f(x[1])+'</b></div>'});$('mCards').innerHTML=o}
+A.days.forEach(function(d){var s=S.shifts[d];h+='<tr><td>'+d.slice(5)+'</td><td>'+f(s.sales)+'</td><td>'+f(s.box)+'</td><td>'+f(s.real)+'</td><td>'+f(s.daily)+'</td></tr>'});$('mTab').innerHTML=h;
+cards('mCards',[['本月實際營業額',A.daily,1],['總實際匯款金額',A.real],['總點點貨款',A.dd],['總八德貨款',A.bd],['總沛儒招待金額',A.pj],['總折讓金額',A.allow],['總作廢金額',A.void]])}
+function renderTotal(){if(!$('mo5').value)$('mo5').value=D.slice(0,7);var mo=$('mo5').value,A=mAgg(mo),T=tAgg(mo),
+L=lSum(mo,'LINE Pay'),J=lSum(mo,'街口'),C=lSum(mo,'信用卡'),R=lSum(mo,'匯款'),diff=(A.alp+A.ajk+A.arm+A.acc)-(L+J+C+R)-T.tr;
+cards('big5',[['陀螺比賽當月總收入金額',T.inc,1],['陀螺比賽當月毛利總金額',T.profit,1],['玩具店總實際營業額',A.daily,1]]);
+cards('c5',[['陀螺比賽當月轉帳 LINE Pay／街口總金額',T.tr],['陀螺比賽當月支出貨品金額總金額',T.goods],['陀螺比賽當月支出裁判費總金額',T.ref],['當月 LINE Pay app 顯示總金額',A.alp],['當月街口 app 顯示總金額',A.ajk],['當月匯款 app 顯示總金額',A.arm],['當月刷卡 app 顯示總金額',A.acc],['當月流水帳 LINE Pay 總金額',L],['當月流水帳街口總金額',J],['當月流水帳刷卡總金額',C],['當月流水帳匯款總金額',R],['當月非現金相關差額',diff]])}
 function dl(name,rows){var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}
-function csvShift(){var mo=$('mo').value,r=[['日期','班別','銷售金額','錢箱金額','匯款金額','點點貨款','八德貨款','實際匯款金額','每日實際營業額','沛儒招待','筆數','作廢退款','備註']];
-Object.keys(S.shifts).sort().filter(function(d){return d.slice(0,7)==mo}).forEach(function(d){var s=S.shifts[d];r.push([d,s.shift,s.sales,s.box,s.remit,s.dd,s.bd,s.real,s.daily,s.pj,s.cnt,s.void,s.memo])});dl('交班對帳月報_'+mo+'.csv',r)}
+function csvShift(){var mo=$('mo').value,r=[['日期','班別','印表時間','銷售金額','錢箱金額','現金金額','信用卡','折扣金額','折讓金額','作廢金額','作廢次數','銷售次數','商品銷售數','商品招待數','匯款金額','點點貨款','八德貨款','實際匯款金額','每日實際營業額','沛儒招待','LINE Pay app','街口 app','匯款 app','刷卡 app']];
+Object.keys(S.shifts).sort().filter(function(d){return d.slice(0,7)==mo}).forEach(function(d){var s=S.shifts[d];r.push([d,s.shift,s.ptime,s.sales,s.box,s.cash,s.card,s.disc,s.allow,s.void,s.voidN,s.cnt,s.goodsN,s.treatN,s.remit,s.dd,s.bd,s.real,s.daily,s.pj,s.alp,s.ajk,s.arm,s.acc])});dl('交班對帳月報_'+mo+'.csv',r)}
 function csvLedger(){var r=[['日期','建立時間','項目','金額','結帳方式','經手人','修改時間']];daySales(D).forEach(function(s){r.push([s.date,s.time,s.item,s.amt,s.method,s.by,s.mt||''])});dl('流水帳_'+D+'.csv',r)}
 var GAS=["function doPost(e){","  var lock=LockService.getScriptLock();lock.waitLock(20000);","  try{","    var d=JSON.parse(e.postData.contents),now=Date.now();","    var ss=SpreadsheetApp.getActiveSpreadsheet(),sh=ss.getSheetByName(\"Data\")||ss.insertSheet(\"Data\");","    if(sh.getLastRow()==0)sh.appendRow([\"key\",\"json\",\"u\",\"r\"]);","    var n=sh.getLastRow()-1,vals=n>0?sh.getRange(2,1,n,4).getValues():[],idx={};","    vals.forEach(function(v,i){idx[v[0]]=i});","    (d.rows||[]).forEach(function(r){","      var i=idx[r.k];","      if(i==null){sh.appendRow([r.k,r.j,r.u,now]);idx[r.k]=vals.length;vals.push([r.k,r.j,r.u,now]);}","      else if(Number(vals[i][2])<r.u){sh.getRange(i+2,1,1,4).setValues([[r.k,r.j,r.u,now]]);vals[i]=[r.k,r.j,r.u,now];}","    });","    var out=vals.filter(function(v){return Number(v[3])>(d.since||0)}).map(function(v){return {k:v[0],j:v[1],u:Number(v[2])}});","    return ContentService.createTextOutput(JSON.stringify({now:now,rows:out})).setMimeType(ContentService.MimeType.JSON);","  }finally{lock.releaseLock();}","}"].join('\n');
 var APPLY=false,busy=false,tmr=null;
 function lazy(){if(!S.gas)return;clearTimeout(tmr);tmr=setTimeout(sync,1500)}
 function setSt(t){$('syn').textContent=t}
 function sync(manual){var man=manual===true;if(!S.gas){if(man)alert('請先在雲端設定填入網址');return}if(busy)return;busy=true;setSt('同步中…');
-var t0=Date.now();if(!S.ls){S.sales.forEach(function(x){if(!x.u)x.u=t0});Object.keys(S.days).forEach(function(k){if(!S.days[k].u)S.days[k].u=t0});Object.keys(S.shifts).forEach(function(k){if(!S.shifts[k].u)S.shifts[k].u=t0})}
-var ls=S.ls||0,rows=[];
+var t0=Date.now();if(!S.ls){S.sales.forEach(function(x){if(!x.u)x.u=t0});Object.keys(S.days).forEach(function(k){if(!S.days[k].u)S.days[k].u=t0});Object.keys(S.shifts).forEach(function(k){if(!S.shifts[k].u)S.shifts[k].u=t0});S.tops.forEach(function(x){if(!x.u)x.u=t0})}
+var ls=S.ls||0,rows=[];S.tops.forEach(function(x){if((x.u||0)>ls)rows.push({k:'t:'+x.id,u:x.u,j:JSON.stringify(x)})});
 S.sales.forEach(function(x){if((x.u||0)>ls)rows.push({k:'s:'+x.id,u:x.u,j:JSON.stringify(x)})});
 Object.keys(S.days).forEach(function(k){var x=S.days[k];if((x.u||0)>ls)rows.push({k:'d:'+k,u:x.u,j:JSON.stringify(x)})});
 Object.keys(S.shifts).forEach(function(k){var x=S.shifts[k];if((x.u||0)>ls)rows.push({k:'h:'+k,u:x.u,j:JSON.stringify(x)})});
 fetch(S.gas,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({since:S.since||0,rows:rows})}).then(function(r){return r.json()}).then(function(res){
 var ch=false;APPLY=true;
 res.rows.forEach(function(r){var o=JSON.parse(r.j),t=r.k.charAt(0),id=r.k.slice(2);
-if(t=='s'){var i=-1;S.sales.forEach(function(x,n){if(String(x.id)==id)i=n});if(i<0){S.sales.push(o);ch=true}else if((S.sales[i].u||0)<o.u){S.sales[i]=o;ch=true}}
+if(t=='s'||t=='t'){var L=t=='s'?S.sales:S.tops,i=-1;L.forEach(function(x,n){if(String(x.id)==id)i=n});if(i<0){L.push(o);ch=true}else if((L[i].u||0)<o.u){L[i]=o;ch=true}}
 else{var m=t=='d'?S.days:S.shifts;if(!m[id]||(m[id].u||0)<o.u){m[id]=o;ch=true}}});
 S.since=res.now;S.ls=t0;save();APPLY=false;busy=false;setSt('已同步 '+tm());if(ch)renderAll();if(man)alert('同步完成')
 }).catch(function(){APPLY=false;busy=false;setSt('同步失敗（稍後自動重試）');if(man)alert('同步失敗，請檢查網址與網路')})}
 function renderAll(){$('D').value=D;$('sDate').value=D;$('base').textContent=f(baseFor(D));var x=day(D);
-if(x.open!=null&&$('oAmt').value==='')$('oAmt').value=x.open;chkOpen();renderBoard();renderList();calcClose();if($('p2').className.indexOf('on')>-1)pullLedger()}
-$('gasCode').value=GAS;$('gemKey').value=S.gemKey||'';initForm();renderAll();if(S.gas)sync();setInterval(function(){sync()},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
+if(x.open!=null&&$('oAmt').value==='')$('oAmt').value=x.open;chkOpen();renderBoard();renderList();calcClose();renderTop();renderMonth();renderTotal();if($('p2').className.indexOf('on')>-1)pullLedger()}
+$('gasCode').value=GAS;$('gemKey').value=S.gemKey||'';initForm();initApp();renderAll();if(S.gas)sync();setInterval(function(){sync()},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
 </script></body></html>
