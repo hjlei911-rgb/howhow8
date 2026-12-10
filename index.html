@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>好好玩聚屋｜門市營運收銀與交班系統</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Noto Sans TC",sans-serif;background:#f4f6fb;color:#222}
+header{background:#ff7a3d;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header input{padding:5px;border-radius:6px;border:0}
+nav{display:flex;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 1px 4px #0002}
+nav button{flex:1;padding:12px 2px;border:0;background:none;font-size:14px;border-bottom:3px solid transparent}
+nav button.on{border-color:#ff7a3d;color:#ff7a3d;font-weight:700}
+main{max-width:760px;margin:auto;padding:12px}.pg{display:none}.pg.on{display:block}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+.card h3{margin:0 0 8px;font-size:15px}label{display:block;font-size:13px;color:#555;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #ccd;border-radius:8px;font-size:15px}
+input[type=checkbox]{width:auto}textarea{min-height:60px}
+.btn{padding:9px 13px;border:0;border-radius:8px;background:#ff7a3d;color:#fff;font-size:14px;margin:4px 4px 0 0}
+.btn.g{background:#789}.btn.r{background:#d33}
+.chips button{padding:8px 11px;margin:3px 3px 0 0;border:1px solid #ccd;background:#fff;border-radius:18px;font-size:14px}
+.chips button.on{background:#ff7a3d;color:#fff;border-color:#ff7a3d}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.grid .m{background:#fff7f1;border-radius:10px;padding:8px;font-size:13px}
+.grid .m b{display:block;font-size:18px;color:#d4570f}
+.ok{color:#1a8f3c;font-weight:700}.bad{color:#d33;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 3px;border-bottom:1px solid #eee;text-align:left}
+.sc{overflow-x:auto}.res{background:#eef6ff;border-radius:8px;padding:8px;margin-top:8px;line-height:1.7}
+#modal{display:none;position:fixed;inset:0;background:#0007;z-index:9;padding:20px;overflow:auto}
+#modal>div{background:#fff;border-radius:12px;padding:14px;max-width:560px;margin:auto}
+body{background:linear-gradient(180deg,#fff1e6 0,#f4f6fb 220px) fixed;font-family:"Noto Sans TC","PingFang TC",-apple-system,sans-serif}
+header{background:linear-gradient(120deg,#ff7a3d,#ff4f81);padding:14px 16px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px #ff4f8144}
+header h1{font-size:18px;letter-spacing:1px}
+nav{margin:10px 12px;border-radius:16px;padding:4px;gap:4px;box-shadow:0 4px 14px #0000001a}
+nav button{border:0;border-radius:12px;font-weight:600;color:#667;transition:.2s}
+nav button.on{background:linear-gradient(120deg,#ff7a3d,#ff4f81);color:#fff;border:0}
+.card{border-radius:18px;padding:16px;box-shadow:0 6px 18px #2233550f;border:1px solid #fff}
+.card h3{font-size:16px;padding-left:9px;border-left:4px solid #ff7a3d}
+input,select,textarea{border:1.5px solid #e1e5ee;background:#fafbfe;transition:.2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#ff7a3d;box-shadow:0 0 0 3px #ff7a3d33}
+.btn{border-radius:12px;padding:10px 16px;font-weight:600;box-shadow:0 3px 8px #ff7a3d44;background:linear-gradient(120deg,#ff8a4c,#ff5f7a)}
+.btn.g{background:#6b7a99;box-shadow:none}.btn.r{background:#e5484d;box-shadow:none}
+.btn:active{transform:scale(.96)}
+.chips button{border-radius:22px;border:1.5px solid #e1e5ee;background:#fff;font-weight:500}
+.chips button.on{background:linear-gradient(120deg,#ff8a4c,#ff5f7a);border-color:transparent}
+.grid .m{background:linear-gradient(135deg,#fff7f1,#fff);border:1px solid #ffe3d1;border-radius:14px;padding:10px}
+.grid .m b{font-size:20px}.res{background:linear-gradient(135deg,#eef6ff,#f6f0ff);border-radius:12px;padding:10px}
+th{color:#889;font-weight:600}tr:hover td{background:#fff9f5}
+</style></head><body>
+<header><h1>好好玩聚屋｜收銀與交班</h1><div>日期 <input type="date" id="D" onchange="D=this.value;renderAll()"></div></header>
+<nav><button class="on" onclick="tab(0)">錢箱</button><button onclick="tab(1)">流水帳</button><button onclick="tab(2)">交班對帳</button><button onclick="tab(3)">月彙總</button></nav>
+<main>
+<!-- 分頁一 -->
+<section class="pg on" id="p0">
+<div class="card"><button class="btn g" style="float:right" onclick="mgr()">店長修改基準</button><h3>早班開班核對</h3>
+<div>前日留錢箱基準：<b id="base"></b></div>
+<label>早班實際點算金額</label><input type="number" id="oAmt" oninput="chkOpen()">
+<label>經手人</label><input id="oBy" value="闆娘">
+<div id="oRes"></div>
+<div id="oDiff" style="display:none"><label>現場錢箱拍照（必填）</label><input type="file" accept="image/*" capture="environment" id="oPh" onchange="prev(this,'oImg')"><img id="oImg" style="max-width:100%;margin-top:6px;display:none">
+<label>差額說明</label><textarea id="oNote"></textarea><button class="btn r" onclick="copyAlert()">一鍵複製異常通報（私訊闆娘）</button></div>
+<button class="btn" onclick="saveOpen()">儲存開班核對</button></div>
+<div class="card"><h3>晚班結帳留錢箱</h3>
+<div class="res" id="cExp"></div>
+<label>實際清點總現金</label><input type="number" id="cAct" oninput="calcClose()">
+<label>當日留錢箱金額</label><input type="number" id="cKeep" oninput="calcClose()">
+<div class="res" id="cOut"></div><button class="btn" onclick="saveClose()">結帳並鎖定留錢箱</button></div>
+</section>
+<!-- 分頁二 -->
+<section class="pg" id="p1">
+<div class="card"><h3>今日總覽</h3><div class="grid" id="board"></div></div>
+<div class="card"><h3 id="fTitle">新增收銀明細</h3>
+<label>販售項目</label><div class="chips" id="itemChips"></div><input id="fItem" placeholder="或自由輸入">
+<label>結帳金額</label><input type="number" id="fAmt"><div class="chips" id="amtChips"></div>
+<label>結帳方式</label><div class="chips" id="mChips"></div>
+<label>經手人</label><div class="chips"><button onclick="$('fBy').value='闆娘'">闆娘</button></div><input id="fBy" value="闆娘">
+<label><input type="checkbox" id="fOk"> 已確認收款無誤</label>
+<button class="btn" onclick="addSale()">送出</button><button class="btn g" onclick="resetForm()">清除</button></div>
+<div class="card"><h3>明細清單</h3><select id="flt" onchange="renderList()"></select><div class="sc"><table id="list"></table></div></div>
+</section>
+<!-- 分頁三 -->
+<section class="pg" id="p2">
+<div class="card"><h3>POS 交班單拍照</h3>
+<input type="file" accept="image/*" capture="environment" id="sPh" onchange="prev(this,'sImg');ocr(this.files[0])">
+<img id="sImg" style="max-width:100%;margin-top:6px;display:none"><div id="ocrSt" style="font-size:13px;color:#789"></div>
+<label>Gemini API Key（選填，填了就優先用 Gemini 辨識，只存在這支手機/瀏覽器）</label><input type="password" id="gemKey" placeholder="AIza..." onchange="S.gemKey=this.value.trim();save()">
+<div class="chips" id="nums"></div></div>
+<div class="card"><h3>對帳資料</h3>
+<div class="grid"><div><label>日期</label><input type="date" id="sDate" onchange="pullLedger()"></div><div><label>班別</label><input id="sShift"></div>
+<div><label>銷售金額</label><input type="number" id="sSales" oninput="calcShift()"></div><div><label>錢箱金額</label><input type="number" id="sBox" oninput="calcShift()"></div>
+<div><label>點點貨款（流水帳）</label><input type="number" id="sDd" oninput="calcShift()"></div><div><label>八德貨款（流水帳）</label><input type="number" id="sBd" oninput="calcShift()"></div>
+<div><label>沛儒招待金額</label><input type="number" id="sPj"></div><div><label>交易筆數</label><input type="number" id="sCnt"></div>
+<div><label>作廢/退款金額</label><input type="number" id="sVoid"></div><div><label>折扣/發票備註</label><input id="sMemo"></div></div>
+<label>單據原文</label><textarea id="sRaw"></textarea>
+<div class="res" id="sRes"></div><button class="btn" onclick="saveShift()">儲存對帳</button></div>
+</section>
+<!-- 分頁四 -->
+<section class="pg" id="p3">
+<div class="card"><label>月份</label><input type="month" id="mo" onchange="renderMonth()"><div class="grid" id="mCards" style="margin-top:8px"></div></div>
+<div class="card"><div class="sc"><table id="mTab"></table></div>
+<button class="btn" onclick="csvShift()">匯出交班月報 CSV</button><button class="btn" onclick="csvLedger()">匯出當日流水帳 CSV</button>
+<button class="btn g" onclick="$('modal').style.display='block';$('gasUrl').value=S.gas||''">雲端設定</button><button class="btn g" onclick="sync()">同步今日到試算表</button></div>
+</section>
+</main>
+<div id="modal"><div><h3>Google 試算表同步</h3><label>Apps Script Web App URL</label><input id="gasUrl">
+<button class="btn" onclick="S.gas=$('gasUrl').value.trim();save();alert('已儲存')">儲存網址</button>
+<button class="btn g" onclick="copyTxt(GAS)">複製 Apps Script 程式碼</button><button class="btn r" onclick="$('modal').style.display='none'">關閉</button>
+<textarea id="gasCode" style="min-height:160px;font-size:12px" readonly></textarea></div></div>
+<script>
+function $(i){return document.getElementById(i)}
+var M=['現金','信用卡','LINE Pay','街口','匯款','點點待匯款','八德待匯款','沛儒招待記帳'];
+var ITEMS=['陀螺一番賞','其他自製一番賞','官方一番賞','盲盒','公仔','四驅車'];
+var S={base:3000,pw:'8888',days:{},sales:[],shifts:{},gas:''};
+try{var raw=localStorage.getItem('hhw');if(raw){S=Object.assign(S,JSON.parse(raw))}}catch(e){}
+function save(){try{localStorage.setItem('hhw',JSON.stringify(S))}catch(e){}}
+function pad(n){return n<10?'0'+n:''+n}
+function nowStr(){var t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
+function tm(){var t=new Date();return pad(t.getHours())+':'+pad(t.getMinutes())}
+function f(n){n=Number(n)||0;return (n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString()}
+var D=nowStr(),curM='',editId=null;
+function tab(n){var b=document.querySelectorAll('nav button'),p=document.querySelectorAll('.pg');for(var i=0;i<p.length;i++){p[i].className='pg'+(i==n?' on':'');b[i].className=i==n?'on':''}if(n==3)renderMonth();if(n==2)pullLedger();}
+function day(d){if(!S.days[d])S.days[d]={};return S.days[d]}
+function baseFor(d){var x=S.days[d];if(x&&x.baseOv!=null)return x.baseOv;var k=Object.keys(S.days).sort().filter(function(a){return a<d&&S.days[a].keep!=null});return k.length?S.days[k[k.length-1]].keep:S.base}
+function daySales(d){return S.sales.filter(function(s){return s.date==d})}
+function sumM(d,m){var a=daySales(d).filter(function(s){return s.method==m});return{n:a.length,t:a.reduce(function(x,s){return x+s.amt},0)}}
+function prev(inp,id){var im=$(id);if(inp.files&&inp.files[0]){im.src=URL.createObjectURL(inp.files[0]);im.style.display='block'}}
+function copyTxt(t){try{navigator.clipboard.writeText(t).then(function(){alert('已複製')},function(){fb()})}catch(e){fb()}function fb(){var a=$('gasCode');a.value=t;a.select();try{document.execCommand('copy');alert('已複製')}catch(e){alert('請手動複製')}}}
+/* 錢箱 */
+function mgr(){var p=prompt('請輸入店長密碼');if(p===null)return;if(p!==S.pw){alert('密碼錯誤');return}
+var v=prompt('新的留錢箱基準金額',baseFor(D));if(v!==null&&v!==''&&!isNaN(v)){S.base=Number(v);day(D).baseOv=Number(v)}
+var np=prompt('新密碼（不改請留空）');if(np)S.pw=np;save();renderAll()}
+function chkOpen(){var b=baseFor(D),v=$('oAmt').value,r=$('oRes'),d=$('oDiff');if(v===''){r.innerHTML='';d.style.display='none';return}
+var df=Number(v)-b;if(df==0){r.innerHTML='<div class="ok">✔ 核對無誤</div>';d.style.display='none'}else{r.innerHTML='<div class="bad">'+(df>0?'多出 ':'短少 ')+f(Math.abs(df))+'</div>';d.style.display='block'}}
+function copyAlert(){var b=baseFor(D),v=Number($('oAmt').value),df=v-b;copyTxt('【錢箱異常通報】'+D+' 早班\n經手人：'+$('oBy').value+'\n應有：'+f(b)+'\n實點：'+f(v)+'\n差額：'+(df>0?'多出 ':'短少 ')+f(Math.abs(df))+'\n說明：'+($('oNote').value||'（未填）'))}
+function saveOpen(){var v=$('oAmt').value;if(v===''){alert('請輸入金額');return}var df=Number(v)-baseFor(D);
+if(df!=0&&!$('oPh').files.length){alert('金額不符，請先拍照上傳錢箱');return}
+var x=day(D);x.open=Number(v);x.openBy=$('oBy').value;x.openDiff=df;x.openNote=$('oNote').value;save();calcClose();alert('已儲存')}
+function calcClose(){var x=day(D),op=x.open!=null?x.open:baseFor(D),cash=sumM(D,'現金').t,exp=op+cash;
+$('cExp').innerHTML='早班開班錢箱 '+f(op)+' ＋ 今日現金收款 '+f(cash)+' ＝ <b>應有 '+f(exp)+'</b>';
+var a=$('cAct').value;var o='';if(a!==''){var df=Number(a)-exp;o+='實點差額：<span class="'+(df==0?'ok':'bad')+'">'+f(df)+'</span><br>'}
+var k=$('cKeep').value;if(a!==''&&k!=='')o+='應上繳入袋現金：<b>'+f(Number(a)-Number(k))+'</b>';$('cOut').innerHTML=o}
+function saveClose(){var a=$('cAct').value,k=$('cKeep').value;if(a===''||k===''){alert('請填實點與留錢箱金額');return}
+var x=day(D);x.actual=Number(a);x.keep=Number(k);x.payout=Number(a)-Number(k);save();alert('已鎖定，明日早班將以 '+f(k)+' 核對');renderAll()}
+/* 流水帳 */
+function initForm(){var h='';ITEMS.forEach(function(t){h+='<button onclick="$(\'fItem\').value=\''+t+'\'">'+t+'</button>'});$('itemChips').innerHTML=h;
+h='';[100,200,300,500,1000].forEach(function(n){h+='<button onclick="$(\'fAmt\').value='+n+'">$'+n.toLocaleString()+'</button>'});$('amtChips').innerHTML=h;
+h='';M.forEach(function(m,i){h+='<button id="mb'+i+'" onclick="pickM('+i+')">'+m+'</button>'});$('mChips').innerHTML=h;
+h='<option value="">全部結帳方式</option>';M.forEach(function(m){h+='<option>'+m+'</option>'});$('flt').innerHTML=h}
+function pickM(i){curM=M[i];M.forEach(function(m,j){$('mb'+j).className=j==i?'on':''})}
+function resetForm(){editId=null;$('fTitle').textContent='新增收銀明細';$('fItem').value='';$('fAmt').value='';$('fOk').checked=false;$('fBy').value='闆娘';curM='';M.forEach(function(m,j){$('mb'+j).className=''})}
+function addSale(){var it=$('fItem').value.trim(),a=Number($('fAmt').value);
+if(!it||!a||!curM){alert('請填項目、金額並選結帳方式');return}if(!$('fOk').checked){alert('請勾選確認收款無誤');return}
+if(editId){var s=S.sales.filter(function(x){return x.id==editId})[0];s.item=it;s.amt=a;s.method=curM;s.by=$('fBy').value;s.mt=D+' '+tm()}
+else S.sales.push({id:Date.now(),date:D,time:tm(),item:it,amt:a,method:curM,by:$('fBy').value});
+save();resetForm();renderAll()}
+function editSale(id){var s=S.sales.filter(function(x){return x.id==id})[0];editId=id;$('fTitle').textContent='修改明細';$('fItem').value=s.item;$('fAmt').value=s.amt;$('fBy').value=s.by;pickM(M.indexOf(s.method));$('fOk').checked=false;window.scrollTo(0,0)}
+function delSale(id){if(confirm('刪除這筆？')){S.sales=S.sales.filter(function(x){return x.id!=id});save();renderAll()}}
+function renderBoard(){var all=daySales(D),tot=all.reduce(function(x,s){return x+s.amt},0),cash=sumM(D,'現金').t,op=day(D).open!=null?day(D).open:baseFor(D);
+var h='<div class="m">今日總營業額<b>'+f(tot)+'</b>'+all.length+' 筆</div><div class="m">錢箱應有現金<b>'+f(op+cash)+'</b>含開班 '+f(op)+'</div>';
+M.forEach(function(m){var r=sumM(D,m);h+='<div class="m">'+m+'<b>'+f(r.t)+'</b>'+r.n+' 筆</div>'});$('board').innerHTML=h}
+function renderList(){var fl=$('flt').value,a=daySales(D).filter(function(s){return !fl||s.method==fl}).reverse();
+var h='<tr><th>建立</th><th>項目</th><th>金額</th><th>方式</th><th>經手</th><th></th></tr>';
+a.forEach(function(s){h+='<tr><td>'+s.time+(s.mt?'<br><small>改 '+s.mt+'</small>':'')+'</td><td>'+s.item+'</td><td>'+f(s.amt)+'</td><td>'+s.method+'</td><td>'+s.by+'</td><td><button class="btn" onclick="editSale('+s.id+')">修改</button><button class="btn r" onclick="delSale('+s.id+')">刪</button></td></tr>'});
+$('list').innerHTML=h}
+/* 交班對帳 */
+function pullLedger(){var d=$('sDate').value||D;$('sDate').value=d;var sv=S.shifts[d];
+$('sDd').value=sumM(d,'點點待匯款').t;$('sBd').value=sumM(d,'八德待匯款').t;$('sPj').value=sumM(d,'沛儒招待記帳').t;
+if(sv){['Sales','Box','Shift','Cnt','Void','Memo','Raw'].forEach(function(k){$('s'+k).value=sv[k.toLowerCase()]!=null?sv[k.toLowerCase()]:''});}
+calcShift()}
+function calcShift(){var s=+$('sSales').value||0,b=+$('sBox').value||0,dd=+$('sDd').value||0,bd=+$('sBd').value||0;
+var rm=s-b,real=rm-dd-bd,daily=b+real;$('sRes').innerHTML='匯款金額 ＝ '+f(rm)+'<br>實際匯款金額 ＝ <b>'+f(real)+'</b><br>每日實際營業額 ＝ <b>'+f(daily)+'</b>';return{rm:rm,real:real,daily:daily}}
+function saveShift(){var d=$('sDate').value;if(!d||$('sSales').value===''){alert('請填日期與銷售金額');return}var c=calcShift();
+S.shifts[d]={date:d,sales:+$('sSales').value,box:+$('sBox').value||0,dd:+$('sDd').value||0,bd:+$('sBd').value||0,pj:+$('sPj').value||0,
+shift:$('sShift').value,cnt:$('sCnt').value,void:$('sVoid').value,memo:$('sMemo').value,raw:$('sRaw').value,remit:c.rm,real:c.real,daily:c.daily};save();alert('已儲存')}
+var focusF='sSales';
+function ocr(file){if(!file)return;var st=$('ocrSt');if(S.gemKey){gem(file,st);return}tess(file,st)}
+function gem(file,st){st.textContent='Gemini 辨識中…';var rd=new FileReader();rd.onload=function(){var b=rd.result.split(',')[1];
+var p='這是門市POS交班單照片。請只回傳JSON：{"date":"YYYY-MM-DD","shift":"班別","sales":銷售金額數字,"box":錢箱金額數字,"cnt":交易筆數數字,"void":作廢或退款金額數字,"memo":"折扣或發票備註","raw":"完整單據原文"}，看不到的欄位填null。';
+fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(S.gemKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:p},{inline_data:{mime_type:file.type||'image/jpeg',data:b}}]}],generationConfig:{responseMimeType:'application/json'}})})
+.then(function(r){return r.json()}).then(function(j){var o=JSON.parse(j.candidates[0].content.parts[0].text);
+if(o.date)$('sDate').value=o.date;pullLedger();
+[['sales','sSales'],['box','sBox'],['shift','sShift'],['cnt','sCnt'],['void','sVoid'],['memo','sMemo'],['raw','sRaw']].forEach(function(k){if(o[k[0]]!=null)$(k[1]).value=o[k[0]]});
+var nz=(o.raw||'').replace(/,/g,'').match(/\d{2,}/g)||[],h='';nz.slice(0,24).forEach(function(v){h+='<button onclick="fillNum(\''+v+'\')">'+v+'</button>'});$('nums').innerHTML=h;
+st.textContent='Gemini 辨識完成，請核對';calcShift()}).catch(function(){st.textContent='Gemini 失敗，改用本機 OCR…';tess(file,st)})};rd.readAsDataURL(file)}
+function tess(file,st){st.textContent='載入辨識引擎中…（首次需網路）';
+function run(){st.textContent='辨識中…';Tesseract.recognize(file,'chi_tra+eng').then(function(r){st.textContent='辨識完成，請核對';parse(r.data.text)},function(){st.textContent='辨識失敗，請手動輸入'})}
+if(window.Tesseract)run();else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=run;sc.onerror=function(){st.textContent='無法載入 OCR（離線），請手動輸入'};document.head.appendChild(sc)}}
+function parse(t){$('sRaw').value=t;var m=t.match(/(20\d\d)[-\/.年](\d{1,2})[-\/.月](\d{1,2})/);if(m){$('sDate').value=m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);pullLedger()}
+var ls=t.split(/\n/),nz=[];function num(l){var x=l.replace(/,/g,'').match(/\d+(\.\d+)?/g);return x?Number(x[x.length-1]):null}
+ls.forEach(function(l){var a=l.replace(/,/g,'').match(/\d{2,}/g);if(a)a.forEach(function(v){if(nz.indexOf(v)<0)nz.push(v)});
+if(/銷售|營業/.test(l)&&num(l)!=null&&!$('sSales').value)$('sSales').value=num(l);
+if(/錢箱/.test(l)&&num(l)!=null)$('sBox').value=num(l);
+if(/班別|早班|晚班/.test(l))$('sShift').value=l.trim().slice(0,12);
+if(/筆數/.test(l)&&num(l)!=null)$('sCnt').value=num(l);
+if(/作廢|退款/.test(l)&&num(l)!=null)$('sVoid').value=num(l);
+if(/折扣|發票/.test(l))$('sMemo').value=l.trim().slice(0,30)});
+var h='<div style="width:100%;font-size:12px;color:#789">點數字填入：</div>';nz.slice(0,24).forEach(function(v){h+='<button onclick="fillNum(\''+v+'\')">'+v+'</button>'});
+h+='<div style="width:100%;margin-top:4px"><button class="btn g" onclick="focusF=\'sSales\'">→銷售金額</button><button class="btn g" onclick="focusF=\'sBox\'">→錢箱金額</button></div>';$('nums').innerHTML=h;calcShift()}
+function fillNum(v){$(focusF).value=v;calcShift()}
+/* 月彙總 */
+function renderMonth(){if(!$('mo').value)$('mo').value=D.slice(0,7);var mo=$('mo').value,k=Object.keys(S.shifts).filter(function(d){return d.slice(0,7)==mo}).sort(),T={real:0,dd:0,bd:0,daily:0,pj:0};
+var h='<tr><th>日期</th><th>銷售</th><th>錢箱</th><th>實際匯款</th><th>營業額</th></tr>';
+k.forEach(function(d){var s=S.shifts[d];T.real+=s.real;T.dd+=s.dd;T.bd+=s.bd;T.daily+=s.daily;T.pj+=s.pj;h+='<tr><td>'+d.slice(5)+'</td><td>'+f(s.sales)+'</td><td>'+f(s.box)+'</td><td>'+f(s.real)+'</td><td>'+f(s.daily)+'</td></tr>'});
+$('mTab').innerHTML=h;var c=[['總實際匯款金額',T.real],['總點點貨款',T.dd],['總八德貨款',T.bd],['本月總實際營業額',T.daily],['總沛儒招待金額',T.pj]],o='';
+c.forEach(function(x){o+='<div class="m">'+x[0]+'<b>'+f(x[1])+'</b></div>'});$('mCards').innerHTML=o}
+function dl(name,rows){var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function csvShift(){var mo=$('mo').value,r=[['日期','班別','銷售金額','錢箱金額','匯款金額','點點貨款','八德貨款','實際匯款金額','每日實際營業額','沛儒招待','筆數','作廢退款','備註']];
+Object.keys(S.shifts).sort().filter(function(d){return d.slice(0,7)==mo}).forEach(function(d){var s=S.shifts[d];r.push([d,s.shift,s.sales,s.box,s.remit,s.dd,s.bd,s.real,s.daily,s.pj,s.cnt,s.void,s.memo])});dl('交班對帳月報_'+mo+'.csv',r)}
+function csvLedger(){var r=[['日期','建立時間','項目','金額','結帳方式','經手人','修改時間']];daySales(D).forEach(function(s){r.push([s.date,s.time,s.item,s.amt,s.method,s.by,s.mt||''])});dl('流水帳_'+D+'.csv',r)}
+var GAS=['function doPost(e){','  var d=JSON.parse(e.postData.contents);','  var sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName("交班對帳")||SpreadsheetApp.getActiveSpreadsheet().insertSheet("交班對帳");','  if(sh.getLastRow()==0)sh.appendRow(["日期","銷售金額","錢箱金額","匯款金額","點點貨款","八德貨款","實際匯款金額","每日實際營業額","沛儒招待"]);','  var r=sh.getLastRow()+1;','  sh.getRange(r,1,1,3).setValues([[d.date,d.sales,d.box]]);','  sh.getRange(r,4).setFormula("=B"+r+"-C"+r);','  sh.getRange(r,5,1,2).setValues([[d.dd,d.bd]]);','  sh.getRange(r,7).setFormula("=D"+r+"-E"+r+"-F"+r);','  sh.getRange(r,8).setFormula("=C"+r+"+G"+r);','  sh.getRange(r,9).setValue(d.pj);','  return ContentService.createTextOutput("ok");','}'].join('\n');
+function sync(){if(!S.gas){alert('請先在雲端設定填入網址');return}var s=S.shifts[D];if(!s){alert('今日尚未儲存交班對帳');return}
+try{fetch(S.gas,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(s)}).then(function(){alert('已送出')},function(){alert('同步失敗')})}catch(e){alert('同步失敗')}}
+function renderAll(){$('D').value=D;$('sDate').value=D;$('base').textContent=f(baseFor(D));var x=day(D);
+if(x.open!=null&&$('oAmt').value==='')$('oAmt').value=x.open;chkOpen();renderBoard();renderList();calcClose();if($('p2').className.indexOf('on')>-1)pullLedger()}
+$('gasCode').value=GAS;$('gemKey').value=S.gemKey||'';initForm();renderAll();
+</script></body></html>
